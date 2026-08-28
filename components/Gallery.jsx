@@ -2,65 +2,79 @@
 
 import { useMemo, useState } from "react";
 import { IMAGES } from "@/lib/images";
-import { useReveal } from "@/lib/useReveal";
 import Lightbox from "./Lightbox";
 
-const CATEGORIES = ["All", ...Array.from(new Set(IMAGES.map((i) => i.cat)))];
+const CATEGORIES = ["ALL", ...Array.from(new Set(IMAGES.map((i) => i.cat)))];
+const COLUMN_COUNT = 4;
 
-function Frame({ img, index, onOpen }) {
-  const [ref, visible] = useReveal();
-  const num = String(index + 1).padStart(2, "0");
-
+function Frame({ img, onOpen }) {
   return (
     <div
-      ref={ref}
-      className="frame"
+      className="group cursor-pointer relative mb-4 overflow-hidden w-full"
       onClick={() => onOpen(img)}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(28px)",
-        transitionDelay: `${(index % 4) * 90}ms`,
-      }}
     >
-      <div className="frame-img-wrap">
+      <div className="relative w-full overflow-hidden bg-neutral-100">
         <img
-          src={img.src || `https://picsum.photos/seed/${img.seed}/900/1150?grayscale`}
+          src={img.src || `https://picsum.photos/seed/${img.seed}/700/900`}
           alt={img.title}
           loading="lazy"
+          className="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <div className="frame-overlay" />
+        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+          <span className="bg-white/90 backdrop-blur-sm text-black font-semibold text-xs tracking-[0.2em] uppercase px-4 py-2 shadow-sm transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+            {img.title}
+          </span>
+        </div>
       </div>
-      <div className="frame-meta">
-        <span className="frame-num">N&deg;{num}</span>
-        <span className="frame-title">{img.title}</span>
-        <span className="frame-cat">{img.cat}</span>
+    </div>
+  );
+}
+
+function Column({ images, direction, speed, onOpen }) {
+  const doubledImages = [...images, ...images];
+  const animationClass = direction === "up" ? "animate-scroll-up" : "animate-scroll-down";
+
+  return (
+    <div className="flex-1 overflow-hidden h-[85vh] relative">
+      <div
+        className={`gallery-track flex flex-col ${animationClass}`}
+        style={{ animationDuration: `${speed}s` }}
+      >
+        {doubledImages.map((img, i) => (
+          <Frame img={img} onOpen={onOpen} key={`${img.seed || i}-${i}`} />
+        ))}
       </div>
     </div>
   );
 }
 
 export default function Gallery() {
-  const [activeCat, setActiveCat] = useState("All");
+  const [activeCat, setActiveCat] = useState("ALL");
   const [lightboxImg, setLightboxImg] = useState(null);
 
   const filtered = useMemo(
-    () => (activeCat === "All" ? IMAGES : IMAGES.filter((i) => i.cat === activeCat)),
+    () => (activeCat === "ALL" ? IMAGES : IMAGES.filter((i) => i.cat === activeCat)),
     [activeCat]
   );
 
-  return (
-    <div id="work">
-      <div className="section-label">
-        <span className="n serif">01</span>
-        <h2>Selected work</h2>
-        <div className="line" />
-      </div>
+  const columns = useMemo(() => {
+    const cols = Array.from({ length: COLUMN_COUNT }, () => []);
+    filtered.forEach((img, i) => cols[i % COLUMN_COUNT].push(img));
+    return cols.map((col) => (col.length ? col : filtered));
+  }, [filtered]);
 
-      <div className="filter-row">
+  return (
+    <div className="w-full bg-white min-h-screen text-black px-4 md:px-8 py-6 overflow-hidden">
+      {/* Category filter */}
+      <div className="flex flex-wrap gap-6 mb-6 border-b border-neutral-200 pb-4 text-xs tracking-[0.15em] uppercase font-medium">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
-            className={`filter-btn ${activeCat === cat ? "active" : ""}`}
+            className={`transition-colors duration-200 ${
+              activeCat === cat
+                ? "text-black border-b border-black pb-1 font-bold"
+                : "text-neutral-400 hover:text-black"
+            }`}
             onClick={() => setActiveCat(cat)}
           >
             {cat}
@@ -68,20 +82,17 @@ export default function Gallery() {
         ))}
       </div>
 
-      <div className="gallery-strip-wrap">
-        <div
-          className="gallery-strip-track"
-          style={{ animationPlayState: activeCat === "All" ? "running" : "paused" }}
-        >
-          {[...filtered, ...filtered].map((img, i) => (
-            <Frame
-              img={img}
-              index={i % filtered.length}
-              key={`${img.seed}-${i}`}
-              onOpen={setLightboxImg}
-            />
-          ))}
-        </div>
+      {/* 4 Баганатай Y-урсгал */}
+      <div className="flex gap-4 w-full">
+        {columns.map((col, i) => (
+          <Column
+            key={i}
+            images={col}
+            direction={i % 2 === 0 ? "up" : "down"}
+            speed={30}
+            onOpen={setLightboxImg}
+          />
+        ))}
       </div>
 
       <Lightbox image={lightboxImg} onClose={() => setLightboxImg(null)} />
