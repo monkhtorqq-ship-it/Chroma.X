@@ -1,33 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-@keyframes scrollUp {
+@keyframes scroll-up {
   0% { transform: translateY(0); }
   100% { transform: translateY(-50%); }
 }
 
-@keyframes scrollDown {
+@keyframes scroll-down {
   0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
 }
 
 .animate-scroll-up {
-  animation: scrollUp linear infinite;
+  animation: scroll-up linear infinite;
 }
 
 .animate-scroll-down {
-  animation: scrollDown linear infinite;
+  animation: scroll-down linear infinite;
 }
 
 .gallery-track:hover {
   animation-play-state: paused;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #ffffff;
+  color: #000000;
+  margin: 0;
+  padding: 0;
+}
+
+.font-serif, .serif {
+  font-family: var(--font-serif);
+}
+
+/* Скроллбар цэвэрлэх */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #ffffff;
+}
+::-webkit-scrollbar-thumb {
+  background: #e5e5e5;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #000000;
 }

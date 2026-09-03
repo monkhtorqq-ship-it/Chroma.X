@@ -31,16 +31,18 @@ function Frame({ img, onOpen }) {
 }
 
 function Column({ images, direction, speed, onOpen }) {
-  const doubledImages = [...images, ...images];
+  const repeatCount = Math.max(4, Math.ceil(12 / (images.length || 1)));
+  const multipliedImages = Array(repeatCount).fill(images).flat();
+
   const animationClass = direction === "up" ? "animate-scroll-up" : "animate-scroll-down";
 
   return (
-    <div className="flex-1 overflow-hidden h-[85vh] relative">
+    <div className="flex-1 overflow-hidden h-[88vh] relative">
       <div
         className={`gallery-track flex flex-col ${animationClass}`}
         style={{ animationDuration: `${speed}s` }}
       >
-        {doubledImages.map((img, i) => (
+        {multipliedImages.map((img, i) => (
           <Frame img={img} onOpen={onOpen} key={`${img.seed || i}-${i}`} />
         ))}
       </div>
@@ -59,18 +61,37 @@ export default function Gallery() {
 
   const columns = useMemo(() => {
     const cols = Array.from({ length: COLUMN_COUNT }, () => []);
-    filtered.forEach((img, i) => cols[i % COLUMN_COUNT].push(img));
+    if (!filtered.length) return cols;
+
+    filtered.forEach((img, i) => {
+      cols[i % COLUMN_COUNT].push(img);
+    });
+
     return cols.map((col) => (col.length ? col : filtered));
   }, [filtered]);
 
+  const handleNextImage = () => {
+    if (!lightboxImg) return;
+    const currentIndex = filtered.findIndex((img) => img.seed === lightboxImg.seed || img.id === lightboxImg.id);
+    const nextIndex = (currentIndex + 1) % filtered.length;
+    setLightboxImg(filtered[nextIndex]);
+  };
+
+  const handlePrevImage = () => {
+    if (!lightboxImg) return;
+    const currentIndex = filtered.findIndex((img) => img.seed === lightboxImg.seed || img.id === lightboxImg.id);
+    const prevIndex = (currentIndex - 1 + filtered.length) % filtered.length;
+    setLightboxImg(filtered[prevIndex]);
+  };
+
   return (
-    <div className="w-full bg-white min-h-screen text-black px-4 md:px-8 py-6 overflow-hidden">
+    <div className="w-full bg-white min-h-screen text-black px-4 md:px-8 py-4 overflow-hidden">
       {/* Category filter */}
       <div className="flex flex-wrap gap-6 mb-6 border-b border-neutral-200 pb-4 text-xs tracking-[0.15em] uppercase font-medium">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
-            className={`transition-colors duration-200 ${
+            className={`transition-colors duration-200 cursor-pointer ${
               activeCat === cat
                 ? "text-black border-b border-black pb-1 font-bold"
                 : "text-neutral-400 hover:text-black"
@@ -89,13 +110,18 @@ export default function Gallery() {
             key={i}
             images={col}
             direction={i % 2 === 0 ? "up" : "down"}
-            speed={30}
+            speed={35}
             onOpen={setLightboxImg}
           />
         ))}
       </div>
 
-      <Lightbox image={lightboxImg} onClose={() => setLightboxImg(null)} />
+      <Lightbox
+        image={lightboxImg}
+        onClose={() => setLightboxImg(null)}
+        onNext={handleNextImage}
+        onPrev={handlePrevImage}
+      />
     </div>
   );
 }
