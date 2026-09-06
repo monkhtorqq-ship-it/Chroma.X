@@ -1,35 +1,75 @@
 "use client";
 
-export default function Header({ activeTab, setActiveTab }) {
-  const tabs = [
-    { id: "artists", label: "ARTISTS" },
-    { id: "about", label: "ABOUT" },
-    { id: "archive", label: "ARCHIVE" },
-    { id: "earth", label: "EARTH PARTNER" },
-    { id: "contact", label: "CONTACT" },
-  ];
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export default function Header() {
+  const pathname = usePathname();
+  const [showProjects, setShowProjects] = useState(false);
+  const [showOriginals, setShowOriginals] = useState(false);
+
+  const isActive = (path) => pathname === path;
+
+  // Active үед бүдгэрнэ (text-neutral-400 opacity-50), бусад үед тод (text-black)
+  const getLinkClass = (path) =>
+    `transition-all duration-300 ${
+      isActive(path)
+        ? "text-neutral-400 opacity-50 cursor-default"
+        : "text-black hover:opacity-60"
+    }`;
 
   return (
-    <header className="w-full px-6 md:px-12 py-6 flex items-center justify-between border-b border-neutral-100 sticky top-0 bg-white z-50">
-      <button 
-        onClick={() => setActiveTab("gallery")} 
-        className="font-serif text-2xl cursor-pointer"
-      >
-        chroma.x
-      </button>
+    <header className="sticky top-0 z-50 w-full bg-white text-black px-6 pt-4 pb-3 flex justify-between items-center text-[11px] font-medium tracking-[0.15em] uppercase border-b border-neutral-100">
+      <Link href="/" className="font-bold text-base tracking-widest flex items-center gap-2">
+        <span>CHROMA.X</span>
+      </Link>
 
-      <nav className="flex gap-6 text-[11px] tracking-[0.2em] uppercase text-neutral-500">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`cursor-pointer ${
-              activeTab === tab.id ? "text-black font-bold border-b border-black" : "hover:text-black"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <nav className="hidden md:flex items-center gap-10 relative">
+        <Link href="/about" className={getLinkClass("/about")}>
+          ABOUT
+        </Link>
+
+        <Link href="/services" className={getLinkClass("/services")}>
+          SERVICES
+        </Link>
+
+        <div
+          className="relative py-2 cursor-pointer"
+          onMouseEnter={() => setShowProjects(true)}
+          onMouseLeave={() => setShowProjects(false)}
+        >
+          <span className="text-black hover:opacity-60 transition-opacity">PROJECTS ▾</span>
+          {showProjects && (
+            <div className="absolute top-full left-0 bg-white shadow-lg border border-neutral-100 p-4 w-52 flex flex-col gap-3 text-[10px] tracking-widest leading-relaxed">
+              <span className="hover:opacity-50 text-black cursor-pointer">CAMPAIGN</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">EDITORIAL</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">COMMERCIAL</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">FOOD & BEVERAGE</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">3D & MOTION</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">BRANDING & VISUAL DESIGN</span>
+            </div>
+          )}
+        </div>
+
+        <div
+          className="relative py-2 cursor-pointer"
+          onMouseEnter={() => setShowOriginals(true)}
+          onMouseLeave={() => setShowOriginals(false)}
+        >
+          <span className="text-black hover:opacity-60 transition-opacity">ORIGINALS ▾</span>
+          {showOriginals && (
+            <div className="absolute top-full left-0 bg-white shadow-lg border border-neutral-100 p-4 w-44 flex flex-col gap-3 text-[10px] tracking-widest leading-relaxed">
+              <span className="hover:opacity-50 text-black cursor-pointer">EXPERIENCES</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">VOLUMES</span>
+              <span className="hover:opacity-50 text-black cursor-pointer">EXPERIMENTAL</span>
+            </div>
+          )}
+        </div>
+
+        <Link href="/contact" className={getLinkClass("/contact")}>
+          CONTACT
+        </Link>
       </nav>
     </header>
   );

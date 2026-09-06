@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { IMAGES } from "@/lib/images";
 import Lightbox from "./Lightbox";
 
-const CATEGORIES = ["ALL", ...Array.from(new Set(IMAGES.map((i) => i.cat)))];
 const COLUMN_COUNT = 4;
 
 function Frame({ img, onOpen }) {
@@ -37,7 +36,7 @@ function Column({ images, direction, speed, onOpen }) {
   const animationClass = direction === "up" ? "animate-scroll-up" : "animate-scroll-down";
 
   return (
-    <div className="flex-1 overflow-hidden h-[88vh] relative">
+    <div className="flex-1 overflow-hidden h-[90vh] relative">
       <div
         className={`gallery-track flex flex-col ${animationClass}`}
         style={{ animationDuration: `${speed}s` }}
@@ -51,59 +50,40 @@ function Column({ images, direction, speed, onOpen }) {
 }
 
 export default function Gallery() {
-  const [activeCat, setActiveCat] = useState("ALL");
   const [lightboxImg, setLightboxImg] = useState(null);
-
-  const filtered = useMemo(
-    () => (activeCat === "ALL" ? IMAGES : IMAGES.filter((i) => i.cat === activeCat)),
-    [activeCat]
-  );
 
   const columns = useMemo(() => {
     const cols = Array.from({ length: COLUMN_COUNT }, () => []);
-    if (!filtered.length) return cols;
+    if (!IMAGES.length) return cols;
 
-    filtered.forEach((img, i) => {
+    IMAGES.forEach((img, i) => {
       cols[i % COLUMN_COUNT].push(img);
     });
 
-    return cols.map((col) => (col.length ? col : filtered));
-  }, [filtered]);
+    return cols.map((col) => (col.length ? col : IMAGES));
+  }, []);
 
   const handleNextImage = () => {
     if (!lightboxImg) return;
-    const currentIndex = filtered.findIndex((img) => img.seed === lightboxImg.seed || img.id === lightboxImg.id);
-    const nextIndex = (currentIndex + 1) % filtered.length;
-    setLightboxImg(filtered[nextIndex]);
+    const currentIndex = IMAGES.findIndex(
+      (img) => (img.seed && img.seed === lightboxImg.seed) || (img.id && img.id === lightboxImg.id)
+    );
+    const nextIndex = (currentIndex + 1) % IMAGES.length;
+    setLightboxImg(IMAGES[nextIndex]);
   };
 
   const handlePrevImage = () => {
     if (!lightboxImg) return;
-    const currentIndex = filtered.findIndex((img) => img.seed === lightboxImg.seed || img.id === lightboxImg.id);
-    const prevIndex = (currentIndex - 1 + filtered.length) % filtered.length;
-    setLightboxImg(filtered[prevIndex]);
+    const currentIndex = IMAGES.findIndex(
+      (img) => (img.seed && img.seed === lightboxImg.seed) || (img.id && img.id === lightboxImg.id)
+    );
+    const prevIndex = (currentIndex - 1 + IMAGES.length) % IMAGES.length;
+    setLightboxImg(IMAGES[prevIndex]);
   };
 
   return (
-    <div className="w-full bg-white min-h-screen text-black px-4 md:px-8 py-4 overflow-hidden">
-      {/* Category filter */}
-      <div className="flex flex-wrap gap-6 mb-6 border-b border-neutral-200 pb-4 text-xs tracking-[0.15em] uppercase font-medium">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            className={`transition-colors duration-200 cursor-pointer ${
-              activeCat === cat
-                ? "text-black border-b border-black pb-1 font-bold"
-                : "text-neutral-400 hover:text-black"
-            }`}
-            onClick={() => setActiveCat(cat)}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* 4 Баганатай Y-урсгал */}
+    <div className="w-full bg-white text-black px-4 md:px-8 pt-2 pb-4 overflow-hidden">
+      {/* 4 Column Gallery */}
       <div className="flex gap-4 w-full">
         {columns.map((col, i) => (
           <Column
