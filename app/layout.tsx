@@ -1,21 +1,25 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Syne, Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Druk Wide-тай ойролцоо өргөн, тод гарчиг
+const drukWide = Space_Grotesk({
   subsets: ["latin"],
+  variable: "--font-druk",
+  weight: ["700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Alte Haas Grotesk-тэй ойролцоо цэвэрхэн эх бичвэр
+const alteHaas = Inter({
   subsets: ["latin"],
+  variable: "--font-body",
 });
 
-export const metadata: Metadata = {
-  title: "Art Partner Clone",
-  description: "Minimalist photography portfolio",
-};
+// DIN Alternate-тай ойролцоо цэсний фонт
+const dinAlternate = Syne({
+  subsets: ["latin"],
+  variable: "--font-din",
+  weight: ["500", "700"],
+});
 
 export default function RootLayout({
   children,
@@ -25,9 +29,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`
+        ${drukWide.variable} 
+        ${alteHaas.variable} 
+        ${dinAlternate.variable}
+      `}
     >
-      <body className="min-h-full flex flex-col bg-white text-black">{children}</body>
+      <body className="font-sans antialiased bg-white text-black">
+        {children}
+      </body>
     </html>
   );
 }

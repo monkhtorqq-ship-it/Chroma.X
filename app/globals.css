@@ -1,10 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=DIN+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 
 :root {
   --font-serif: 'Cormorant Garamond', Georgia, serif;
 }
 
+/* Local Font Definitions */
+@font-face {
+  font-family: 'Druk Wide Bold';
+  src: url('/fonts/DrukWideBold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('/fonts/AlteHaasGroteskRegular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('/fonts/AlteHaasGroteskBold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+}
+
+/* Tailwind v4 Theme Configuration */
+@theme {
+  --font-druk: 'Druk Wide Bold', sans-serif;
+  --font-alte: 'Alte Haas Grotesk', sans-serif;
+  --font-din: 'DIN Alternate', 'DIN Condensed', sans-serif;
+  --font-copperplate: 'Copperplate', 'Copperplate Gothic Bold', 'Cinzel', serif;
+}
+
+/* Custom Utilities */
+.font-druk {
+  font-family: 'Druk Wide Bold', sans-serif;
+}
+
+.font-alte {
+  font-family: 'Alte Haas Grotesk', sans-serif;
+}
+
+.font-din {
+  font-family: 'DIN Alternate', 'DIN Condensed', sans-serif;
+}
+
+.font-copperplate {
+  font-family: 'Copperplate', 'Copperplate Gothic Bold', 'Cinzel', serif;
+}
+
+.font-serif, .serif {
+  font-family: var(--font-serif);
+}
+
+/* Keyframes & Animations */
 @keyframes scroll-up {
   0% { transform: translateY(0); }
   100% { transform: translateY(-50%); }
@@ -27,6 +79,7 @@
   animation-play-state: paused;
 }
 
+/* Base Styles */
 body {
   font-family: 'Inter', sans-serif;
   background-color: #ffffff;
@@ -35,11 +88,7 @@ body {
   padding: 0;
 }
 
-.font-serif, .serif {
-  font-family: var(--font-serif);
-}
-
-/* Скроллбар цэвэрлэх */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
 }
