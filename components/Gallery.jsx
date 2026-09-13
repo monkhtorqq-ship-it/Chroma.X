@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { IMAGES } from "@/lib/images";
 import Lightbox from "./Lightbox";
 
-const COLUMN_COUNT = 4;
+// Компьютер дээр 4, Гар утас дээр 2 баганаар хуваахын тулд dynamic эсвэл responsive логик ашиглана
+const DESKTOP_COLUMNS = 4;
+const MOBILE_COLUMNS = 2;
 
 function Frame({ img, onOpen }) {
   return (
@@ -52,14 +54,24 @@ function Column({ images, direction, speed, onOpen }) {
 export default function Gallery() {
   const [lightboxImg, setLightboxImg] = useState(null);
 
-  const columns = useMemo(() => {
-    const cols = Array.from({ length: COLUMN_COUNT }, () => []);
+  // Гар утас (2 багана) болон Компьютер (4 багана)-т зориулж зургуудыг хуваарилах
+  // Tailwind-ийн hidden/block ашиглан mobile болон desktop үүдийг тус тусад нь үзүүлнэ
+  
+  const mobileColumns = useMemo(() => {
+    const cols = Array.from({ length: MOBILE_COLUMNS }, () => []);
     if (!IMAGES.length) return cols;
-
     IMAGES.forEach((img, i) => {
-      cols[i % COLUMN_COUNT].push(img);
+      cols[i % MOBILE_COLUMNS].push(img);
     });
+    return cols.map((col) => (col.length ? col : IMAGES));
+  }, []);
 
+  const desktopColumns = useMemo(() => {
+    const cols = Array.from({ length: DESKTOP_COLUMNS }, () => []);
+    if (!IMAGES.length) return cols;
+    IMAGES.forEach((img, i) => {
+      cols[i % DESKTOP_COLUMNS].push(img);
+    });
     return cols.map((col) => (col.length ? col : IMAGES));
   }, []);
 
@@ -82,12 +94,26 @@ export default function Gallery() {
   };
 
   return (
-    <div className="w-full bg-white text-black px-4 md:px-8 pt-2 pb-4 overflow-hidden">
-      {/* 4 Column Gallery */}
-      <div className="flex gap-4 w-full">
-        {columns.map((col, i) => (
+    <div className="w-full bg-white text-black px-2 md:px-8 pt-2 pb-4 overflow-hidden">
+      
+      {/* 📱 ГАР УТАС ДЭЭР (2 БАГАНА) */}
+      <div className="flex md:hidden gap-3 w-full">
+        {mobileColumns.map((col, i) => (
           <Column
-            key={i}
+            key={`mobile-${i}`}
+            images={col}
+            direction={i % 2 === 0 ? "up" : "down"}
+            speed={30}
+            onOpen={setLightboxImg}
+          />
+        ))}
+      </div>
+
+      {/* 💻 КОМПЬЮТЕР ДЭЭР (4 БАГАНА) */}
+      <div className="hidden md:flex gap-4 w-full">
+        {desktopColumns.map((col, i) => (
+          <Column
+            key={`desktop-${i}`}
             images={col}
             direction={i % 2 === 0 ? "up" : "down"}
             speed={35}
