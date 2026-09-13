@@ -24,7 +24,7 @@ export default function ContactContent() {
               CONTACT & REPRESENTATION
             </span>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-none text-black">
-              LET&apos;S TALK <br />
+              logo ? <br />
               <span className="italic font-light">Chroma.X</span>
             </h1>
           </div>
