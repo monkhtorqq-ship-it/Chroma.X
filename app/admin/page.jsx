@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { upload } from "@vercel/blob/client";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
@@ -28,16 +29,25 @@ export default function AdminPage() {
     setLoading(true);
     setMessage("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("title", title);
-    formData.append("cat", cat);
-    formData.append("password", password);
-
     try {
+      // 1. Browser-оос шууд Vercel Blob руу upload хийх
+      const newBlob = await upload(file.name, file, {
+        access: "public",
+        handleUrl: "/api/upload", // Энэ нь API route-оор дамжуулан token шалгах зориулалттай
+      });
+
+      // 2. Blob руу амжилттай орсон бол мэдээллээ database эсвэл бусад руу хадгалах хүсэлт явуулах
       const res = await fetch("/api/images", {
         method: "POST",
-        body: formData,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: newBlob.url,
+          title,
+          cat,
+          password, // Нууц үгээ хамт явуулж байна
+        }),
       });
 
       const data = await res.json();
@@ -49,7 +59,7 @@ export default function AdminPage() {
         setMessage(data.error || "aldaa garlaa.");
       }
     } catch (err) {
-      setMessage("Samiin aldaa garlaa.");
+      setMessage("Samiin aldaa garlaa: " + (err.message || ""));
     } finally {
       setLoading(false);
     }
@@ -110,6 +120,17 @@ export default function AdminPage() {
         />
 
         <button
+          type="button"
+          onClick={() => {
+            setIsAuthenticated(false);
+            setPassword("");
+          }}
+          className="text-xs text-neutral-500 underline text-right"
+        >
+          Гарах (Logout)
+        </button>
+
+        <button
           type="submit"
           disabled={loading}
           className="bg-black text-white p-2 uppercase text-sm tracking-wider disabled:bg-neutral-400"
@@ -121,4 +142,4 @@ export default function AdminPage() {
       </form>
     </div>
   );
-}
+} 
