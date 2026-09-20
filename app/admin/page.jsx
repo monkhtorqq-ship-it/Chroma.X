@@ -30,13 +30,13 @@ export default function AdminPage() {
     setMessage("");
 
     try {
-      // 1. Browser-оос шууд Vercel Blob руу upload хийх (handleUploadUrl-ийг зөв замаар заалаа)
+      // 1. Browser-оос шууд Vercel Blob руу upload хийх
       const newBlob = await upload(file.name, file, {
         access: "public",
-        handleUploadUrl: "/api/images/upload", 
+        handleUploadUrl: "/api/images/upload",
       });
 
-      // 2. Blob руу амжилттай орсон бол мэдээллээ database эсвэл бусад руу хадгалах хүсэлт явуулах
+      // 2. Blob-д орсон зурагны URL болон бусад мэдээллээ API рүү JSON байдлаар явуулах
       const res = await fetch("/api/images", {
         method: "POST",
         headers: {
@@ -46,7 +46,7 @@ export default function AdminPage() {
           url: newBlob.url,
           title,
           cat,
-          password, // Нууц үгээ хамт явуулж байна
+          password,
         }),
       });
 
