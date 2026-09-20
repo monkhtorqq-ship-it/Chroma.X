@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { IMAGES } from "@/lib/images";
+import { useEffect, useMemo, useState } from "react";
+import { SEED_IMAGES } from "@/lib/images";
 import Lightbox from "./Lightbox";
 
-const DESKTOP_COLUMNS = 4;
-const MOBILE_COLUMNS = 2;
+const LINE_ORDER = ["Dog", "Cat", "Butterfly", "Dota2"];
 
 function Frame({ img, onOpen }) {
   return (
@@ -13,14 +12,14 @@ function Frame({ img, onOpen }) {
       className="group cursor-pointer relative mb-3 md:mb-4 overflow-hidden w-full"
       onClick={() => onOpen(img)}
     >
-      <div className="relative w-full overflow-hidden bg-neutral-100">
+      <div className="relative w-full h-[320px] md:h-[400px] overflow-hidden bg-neutral-100">
         <img
           src={img.src || `https://picsum.photos/seed/${img.seed}/700/900`}
           alt={img.title || "Gallery image"}
           loading="lazy"
-          className="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
           <span className="bg-white/90 backdrop-blur-sm text-black font-semibold text-[10px] md:text-xs tracking-[0.2em] uppercase px-3 py-1.5 md:px-4 md:py-2 shadow-sm transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
             {img.title}
           </span>
@@ -31,7 +30,6 @@ function Frame({ img, onOpen }) {
 }
 
 function Column({ images, direction, speed, onOpen }) {
-  // Анимаци тасрахгүй үргэлжлэхийн тулд зургуудыг хангалттай олон дахин давхарлана
   const repeatCount = Math.max(6, Math.ceil(16 / (images.length || 1)));
   const multipliedImages = Array(repeatCount).fill(images).flat();
 
@@ -44,7 +42,7 @@ function Column({ images, direction, speed, onOpen }) {
         style={{ animationDuration: `${speed}s` }}
       >
         {multipliedImages.map((img, i) => (
-          <Frame img={img} onOpen={onOpen} key={`${img.seed || i}-${i}`} />
+          <Frame img={img} onOpen={onOpen} key={`${img.seed || img.id || i}-${i}`} />
         ))}
       </div>
     </div>
@@ -52,53 +50,57 @@ function Column({ images, direction, speed, onOpen }) {
 }
 
 export default function Gallery() {
+  const [images, setImages] = useState(SEED_IMAGES);
   const [lightboxImg, setLightboxImg] = useState(null);
 
-  const mobileColumns = useMemo(() => {
-    const cols = Array.from({ length: MOBILE_COLUMNS }, () => []);
-    if (!IMAGES.length) return cols;
-    IMAGES.forEach((img, i) => {
-      cols[i % MOBILE_COLUMNS].push(img);
-    });
-    return cols.map((col) => (col.length ? col : IMAGES));
+  useEffect(() => {
+    fetch("/api/images")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setImages(data);
+      })
+      .catch(() => {
+        /* fallback to seed images */
+      });
   }, []);
 
-  const desktopColumns = useMemo(() => {
-    const cols = Array.from({ length: DESKTOP_COLUMNS }, () => []);
-    if (!IMAGES.length) return cols;
-    IMAGES.forEach((img, i) => {
-      cols[i % DESKTOP_COLUMNS].push(img);
+  const lines = useMemo(() => {
+    return LINE_ORDER.map((cat) => {
+      const matches = images.filter(
+        (img) => (img.cat || "").toLowerCase() === cat.toLowerCase()
+      );
+      return { cat, images: matches.length ? matches : images.slice(0, 4) };
     });
-    return cols.map((col) => (col.length ? col : IMAGES));
-  }, []);
+  }, [images]);
+
+  const flatOrdered = useMemo(() => lines.flatMap((l) => l.images), [lines]);
 
   const handleNextImage = () => {
     if (!lightboxImg) return;
-    const currentIndex = IMAGES.findIndex(
+    const currentIndex = flatOrdered.findIndex(
       (img) => (img.seed && img.seed === lightboxImg.seed) || (img.id && img.id === lightboxImg.id)
     );
-    const nextIndex = (currentIndex + 1) % IMAGES.length;
-    setLightboxImg(IMAGES[nextIndex]);
+    const nextIndex = (currentIndex + 1) % flatOrdered.length;
+    setLightboxImg(flatOrdered[nextIndex]);
   };
 
   const handlePrevImage = () => {
     if (!lightboxImg) return;
-    const currentIndex = IMAGES.findIndex(
+    const currentIndex = flatOrdered.findIndex(
       (img) => (img.seed && img.seed === lightboxImg.seed) || (img.id && img.id === lightboxImg.id)
     );
-    const prevIndex = (currentIndex - 1 + IMAGES.length) % IMAGES.length;
-    setLightboxImg(IMAGES[prevIndex]);
+    const prevIndex = (currentIndex - 1 + flatOrdered.length) % flatOrdered.length;
+    setLightboxImg(flatOrdered[prevIndex]);
   };
 
   return (
-    <div className="w-full bg-white text-black px-3 md:px-8 pt-2 pb-4 overflow-hidden">
-      
-      {/* 📱 ГАР УТАС ДЭЭР (2 БАГАНА) - Мобайл өндөр болон gap-ийг илүү тогтвортой болгосон */}
-      <div className="flex md:hidden gap-2.5 w-full">
-        {mobileColumns.map((col, i) => (
+    <div className="w-full bg-white text-black px-2 md:px-8 pt-2 pb-4 overflow-hidden">
+      {/* Mobile view: Эхний 2 баганаар харуулах */}
+      <div className="flex md:hidden gap-2 w-full">
+        {lines.slice(0, 2).map((line, i) => (
           <Column
-            key={`mobile-${i}`}
-            images={col}
+            key={`mobile-${line.cat}`}
+            images={line.images}
             direction={i % 2 === 0 ? "up" : "down"}
             speed={25}
             onOpen={setLightboxImg}
@@ -106,12 +108,12 @@ export default function Gallery() {
         ))}
       </div>
 
-      {/* 💻 КОМПЬЮТЕР ДЭЭР (4 БАГАНА) */}
+      {/* Desktop view: Бүх 4 баганаараа харуулах */}
       <div className="hidden md:flex gap-4 w-full">
-        {desktopColumns.map((col, i) => (
+        {lines.map((line, i) => (
           <Column
-            key={`desktop-${i}`}
-            images={col}
+            key={`desktop-${line.cat}`}
+            images={line.images}
             direction={i % 2 === 0 ? "up" : "down"}
             speed={35}
             onOpen={setLightboxImg}
