@@ -30,10 +30,10 @@ export default function AdminPage() {
     setMessage("");
 
     try {
-      // 1. Browser-оос шууд Vercel Blob руу upload хийх
+      // 1. Browser-оос шууд Vercel Blob руу upload хийх (handleUploadUrl-ийг зөв замаар заалаа)
       const newBlob = await upload(file.name, file, {
         access: "public",
-        handleUrl: "/api/upload", // Энэ нь API route-оор дамжуулан token шалгах зориулалттай
+        handleUploadUrl: "/api/images/upload", 
       });
 
       // 2. Blob руу амжилттай орсон бол мэдээллээ database эсвэл бусад руу хадгалах хүсэлт явуулах
@@ -142,4 +142,4 @@ export default function AdminPage() {
       </form>
     </div>
   );
-} 
+}
