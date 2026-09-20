@@ -102,7 +102,7 @@ export default function Gallery() {
             key={`mobile-${line.cat}`}
             images={line.images}
             direction={i % 2 === 0 ? "up" : "down"}
-            speed={25}
+            speed={85}
             onOpen={setLightboxImg}
           />
         ))}
@@ -115,7 +115,7 @@ export default function Gallery() {
             key={`desktop-${line.cat}`}
             images={line.images}
             direction={i % 2 === 0 ? "up" : "down"}
-            speed={35}
+            speed={85}
             onOpen={setLightboxImg}
           />
         ))}
