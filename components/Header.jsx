@@ -21,13 +21,12 @@ export default function Header() {
   const isOriginalsActive = pathname.startsWith("/originals");
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white text-black px-8 md:px-16 py-5 md:py-6 flex justify-between items-center font-din text-xs md:text-sm tracking-[0.2em] uppercase border-b border-neutral-100">
+    <header className="sticky top-0 z-50 w-full bg-white text-black px-8 md:px-16 py-5 md:py-8 flex justify-between items-center font-din text-xs md:text-sm tracking-[0.2em] uppercase border-b border-neutral-100">
       <Link href="/" className="font-copperplate font-bold text-xl md:text-2xl tracking-widest text-black">
         CHROMA.X
       </Link>
 
-      {/* ДЭЛГЭЦЭНД ЗОРИУЛСАН ЦЭС (PC) */}
-      <nav className="hidden md:flex items-center gap-12 relative">
+      <nav className="hidden md:flex items-center gap-14 relative">
         <Link href="/about" className={getLinkClass("/about")}>
           ABOUT
         </Link>
@@ -87,7 +86,7 @@ export default function Header() {
                 onClick={() => setShowProjects(false)}
                 className={getLinkClass("/projects/motion")}
               >
-                3D & MOTION
+                3D MOTION
               </Link>
               <Link
                 href="/projects/branding"
@@ -148,7 +147,7 @@ export default function Header() {
         </Link>
       </nav>
 
-      {/* ГАР УТАСНЫ ТОВЧ (BURGER BUTTON) */}
+      {/* MOBILE BURGER BUTTON */}
       <button 
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         className="md:hidden text-xl focus:outline-none cursor-pointer"
@@ -156,7 +155,7 @@ export default function Header() {
         {mobileMenuOpen ? "✕" : "☰"}
       </button>
 
-      {/* ГАР УТАС ДЭЭР ДАРЖ НЭЭХ ЦЭС */}
+      {/* MOBILE MENU */}
       {mobileMenuOpen && (
         <div className="absolute top-full left-0 w-full bg-white border-b border-neutral-200 shadow-xl px-8 py-8 flex flex-col gap-5 md:hidden z-50 text-xs">
           <Link href="/about" onClick={() => setMobileMenuOpen(false)} className={getLinkClass("/about")}>ABOUT</Link>

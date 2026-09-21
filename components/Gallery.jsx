@@ -9,7 +9,7 @@ const LINE_ORDER = ["Dog", "Cat", "Butterfly", "Dota2"];
 function Frame({ img, onOpen }) {
   return (
     <div
-      className="group cursor-pointer relative mb-3 md:mb-4 overflow-hidden w-full"
+      className="group cursor-pointer relative mb-4 overflow-hidden w-full"
       onClick={() => onOpen(img)}
     >
       <div className="relative w-full h-[320px] md:h-[400px] overflow-hidden bg-neutral-100">
@@ -36,7 +36,7 @@ function Column({ images, direction, speed, onOpen }) {
   const animationClass = direction === "up" ? "animate-scroll-up" : "animate-scroll-down";
 
   return (
-    <div className="flex-1 overflow-hidden h-[82vh] md:h-[90vh] relative">
+    <div className="flex-1 overflow-hidden h-full relative">
       <div
         className={`gallery-track flex flex-col will-change-transform ${animationClass}`}
         style={{ animationDuration: `${speed}s` }}
@@ -57,7 +57,10 @@ export default function Gallery() {
     fetch("/api/images")
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setImages(data);
+        if (Array.isArray(data) && data.length > 0) {
+          const sortedData = data.sort((a, b) => (a.id > b.id ? 1 : -1));
+          setImages(sortedData);
+        }
       })
       .catch(() => {
         /* fallback to seed images */
@@ -93,10 +96,11 @@ export default function Gallery() {
     setLightboxImg(flatOrdered[prevIndex]);
   };
 
-  return (
-    <div className="w-full bg-white text-black px-2 md:px-8 pt-2 pb-4 overflow-hidden">
-      {/* Mobile view: Эхний 2 баганаар харуулах */}
-      <div className="flex md:hidden gap-2 w-full">
+ return (
+    /* p-4 гэж өгвөл баруун, зүүн, доод, дээд бүх талаасаа яг ижилхэн зай авна */
+    <div className="w-full h-[calc(100vh-85px)] bg-white text-black p-3 overflow-hidden flex flex-col">
+      {/* Mobile view */}
+      <div className="flex md:hidden gap-4 w-full h-full">
         {lines.slice(0, 2).map((line, i) => (
           <Column
             key={`mobile-${line.cat}`}
@@ -108,8 +112,8 @@ export default function Gallery() {
         ))}
       </div>
 
-      {/* Desktop view: Бүх 4 баганаараа харуулах */}
-      <div className="hidden md:flex gap-4 w-full">
+      {/* Desktop view */}
+      <div className="hidden md:flex gap-4 w-full h-full">
         {lines.map((line, i) => (
           <Column
             key={`desktop-${line.cat}`}

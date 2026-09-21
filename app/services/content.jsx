@@ -15,7 +15,7 @@ const servicesList = [
   },
   {
     num: "03",
-    title: "MOTION & 3D",
+    title: "MOTION 3D",
     sub: "3D VISUALS • MOTION DESIGN",
   },
   {

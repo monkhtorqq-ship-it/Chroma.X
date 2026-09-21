@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "CHROMA.X",
   description: "Minimalist portfolio studio",
   icons: {
-    icon: "data:,", // Энэ нь браузерийн default favicon-ийг хоосон тунгалаг болгож идэвхгүй болгоно
+    icon: "data:,", 
   },
 };
 

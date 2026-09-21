@@ -10,7 +10,7 @@ export default function MotionContent() {
   const projects = [
     { 
       id: 1, 
-      title: "PROJECT 01 - 3D & MOTION", 
+      title: "PROJECT 01 - 3D MOTION", 
       year: "2026", 
       aspect: "aspect-[16/9]", 
       slides: [
@@ -21,7 +21,7 @@ export default function MotionContent() {
     },
     { 
       id: 2, 
-      title: "PROJECT 02 - 3D & MOTION", 
+      title: "PROJECT 02 - 3D MOTION", 
       year: "2026", 
       aspect: "aspect-[4/5]",
       slides: [
@@ -54,7 +54,7 @@ export default function MotionContent() {
         {/* Хуудасны гарчиг */}
         <div className="w-full border-b border-neutral-200 pb-4 text-center">
           <h1 className="text-xs tracking-[0.3em] uppercase font-bold text-neutral-400">
-            3D & MOTION
+            3D  MOTION
           </h1>
         </div>
 
@@ -80,7 +80,7 @@ export default function MotionContent() {
 
             <div className="space-y-1">
               <p className="text-[10px] tracking-[0.25em] uppercase text-neutral-400 font-mono">
-                3D & MOTION / {item.year}
+                3D MOTION / {item.year}
               </p>
               <h2 className="text-xs md:text-sm tracking-widest uppercase font-bold text-black group-hover:opacity-60 transition-opacity">
                 {item.title}
