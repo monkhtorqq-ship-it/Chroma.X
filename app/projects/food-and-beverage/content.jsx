@@ -58,6 +58,16 @@ export default function FoodAndBeverageContent() {
           </h1>
         </div>
 
+        <div className="w-full text-center space-y-4">
+          <h2 className="font-druk text-2xl md:text-3xl tracking-wider uppercase leading-tight text-black">
+            PROJECTS / FOOD & BEVERAGE
+          </h2>
+          <div className="w-12 h-[1px] bg-black mx-auto"></div>
+          <p className="text-sm md:text-base text-neutral-700 font-normal leading-relaxed max-w-lg mx-auto">
+            Exploring visual narratives through high-impact commercial campaigns and creative direction.
+          </p>
+        </div>
+
         {/* Төслүүдийн жагсаалт (Dooshoo urasna) */}
         {projects.map((item) => (
           <div 
