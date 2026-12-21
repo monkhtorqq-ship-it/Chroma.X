@@ -45,13 +45,13 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white text-black px-6 md:px-10 xl:px-16 py-5 md:py-6 flex justify-between items-center font-din text-xs xl:text-sm tracking-[0.15em] xl:tracking-[0.2em] uppercase border-b border-neutral-100">
+    <header className="sticky top-z-50 w-full bg-white text-black px-6 md:px-10 xl:px-16 py-5 md:py-6 flex justify-between items-center font-din text-xs xl:text-sm tracking-[0.15em] xl:tracking-[0.2em] uppercase border-b border-neutral-100">
       <Link href="/" className="font-copperplate font-bold text-lg md:text-xl xl:text-2xl tracking-widest text-black shrink-0">
         CHROMA.X
       </Link>
 
-      {/* ДЭЛГЭЦЭНД ЗОРИУЛСАН ЦЭС (зөвхөн том дэлгэц, lg ба түүнээс дээш) */}
-      <nav className="hidden xl:flex items-center gap-10 relative">
+      {/* ДЭЛГЭЦЭНД ЗОРИУЛСАН ЦЭС: зөвхөн хулгана/trackpad-тай, өргөн 1100px ба түүнээс дээш */}
+      <nav className="hidden [@media(min-width:1100px)_and_(pointer:fine)]:flex items-center gap-10 relative">
         <Link href="/about" className={getLinkClass("/about")}>
           ABOUT
         </Link>
@@ -168,17 +168,17 @@ export default function Header() {
         </Link>
       </nav>
 
-      {/* ГАР УТАС БА TABLET-Д ЗОРИУЛСАН БҮРГЭР ТОВЧ (lg-с доош бүгд) */}
+      {/* БҮРГЭР ТОВЧ: утас, tablet (хуруугаар хүрдэг бүх төхөөрөмж) + zoom 110%-иас дээш */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className="xl:hidden text-xl focus:outline-none cursor-pointer shrink-0"
+        className="[@media(min-width:1100px)_and_(pointer:fine)]:hidden text-xl focus:outline-none cursor-pointer shrink-0"
       >
         {mobileMenuOpen ? "✕" : "☰"}
       </button>
 
-      {/* ГАР УТАС/TABLET ДЭЭР ДАРЖ НЭЭХ ЦЭС */}
+      {/* БҮРГЭР ТОВЧООР НЭЭГДЭХ ЦЭС */}
       {mobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full bg-white border-b border-neutral-200 shadow-xl px-8 py-8 flex flex-col gap-5 xl:hidden z-50 text-xs max-h-[calc(100vh-80px)] overflow-y-auto">
+        <div className="absolute top-full left-0 w-full bg-white border-b border-neutral-200 shadow-xl px-8 py-8 flex flex-col gap-5 [@media(min-width:1100px)_and_(pointer:fine)]:hidden z-50 text-xs max-h-[calc(100vh-80px)] overflow-y-auto">
           <Link href="/about" onClick={() => setMobileMenuOpen(false)} className={getLinkClass("/about")}>ABOUT</Link>
           <Link href="/services" onClick={() => setMobileMenuOpen(false)} className={getLinkClass("/services")}>SERVICES</Link>
 
