@@ -57,10 +57,9 @@ export default function Header() {
   }, [pathname]);
 
   const getLinkClass = (path) =>
-    `transition-all duration-300 ${
-      pathname === path
-        ? "text-neutral-400 opacity-50 cursor-default"
-        : "text-black hover:opacity-60"
+    `transition-all duration-300 ${pathname === path
+      ? "text-neutral-400 opacity-50 cursor-default"
+      : "text-black hover:opacity-60"
     }`;
 
   const isProjectsActive = pathname.startsWith("/projects");
@@ -79,19 +78,18 @@ export default function Header() {
       />
 
       {/* Утас, tablet: sticky | Desktop: fixed */}
-      <header className="sticky [@media(pointer:fine)]:fixed top-0 left-0 z-50 w-full bg-white pl-5 pr-10 md:pr-9 xl:pr-16 py-0 flex justify-between items-center font-druktext-xs xl:text-sm tracking-[0.15em] xl:tracking-[0.2em] uppercase border-b border-neutral-100">
+      <header className="sticky [@media(pointer:fine)]:fixed top-0 left-0 z-50 w-full bg-white pl-5 pr-10 md:pr-9 xl:pr-16  max-md:pl-2 max-md:pr-4 py-0 flex justify-between items-center font-druktext-xs xl:text-sm tracking-[0.15em] xl:tracking-[0.2em] uppercase border-b border-neutral-100">
         <Link href="/" className="flex items-center font-copperplate font-bold text-lg md:text-xl xl:text-2xl tracking-widest text-black shrink-0">
           <img src="/images/Logo.jpg" alt="Chroma.X Logo" className="block h-16 md:h-20 w-auto my-[15px]" />
           Chroma.X
         </Link>
 
         {/* ДЭЛГЭЦЭНД ЗОРИУЛСАН ЦЭС: зөвхөн хулгана/trackpad-тай, өргөн 1100px ба түүнээс дээш */}
-        <nav className="hidden [@media(min-width:1100px)_and_(pointer:fine)]:flex items-center gap-10 relative">
+        <nav className="hidden pr-1 [@media(min-width:1100px)_and_(pointer:fine)]:flex items-center gap-10 relative">
           <Link href="/about" className={getLinkClass("/about")}>
             ABOUT
           </Link>
-
-          <Link href="/services" className={getLinkClass("/services")}>
+        <Link href="/services" className={getLinkClass("/services")}>
             SERVICES
           </Link>
 
@@ -100,11 +98,10 @@ export default function Header() {
             <button
               type="button"
               onClick={() => toggleMenu("projects")}
-              className={`select-none cursor-pointer bg-transparent border-0 p-0 font-inherit ${
-                isProjectsActive
-                  ? "text-neutral-400 opacity-50"
-                  : "text-black hover:opacity-60"
-              }`}
+              className={`select-none cursor-pointer bg-transparent border-0 p-0 font-inherit ${isProjectsActive
+                ? "text-neutral-400 opacity-50"
+                : "text-black hover:opacity-60"
+                }`}
             >
               PROJECTS ▾
             </button>
@@ -162,11 +159,10 @@ export default function Header() {
             <button
               type="button"
               onClick={() => toggleMenu("originals")}
-              className={`select-none cursor-pointer bg-transparent border-0 p-0 font-inherit ${
-                isOriginalsActive
-                  ? "text-neutral-400 opacity-50"
-                  : "text-black hover:opacity-60"
-              }`}
+              className={`select-none cursor-pointer bg-transparent border-0 p-0 font-inherit ${isOriginalsActive
+                ? "text-neutral-400 opacity-50"
+                : "text-black hover:opacity-60"
+                }`}
             >
               CHROMA.X ORIGINALS ▾
             </button>
@@ -212,14 +208,16 @@ export default function Header() {
           className="[@media(min-width:1100px)_and_(pointer:fine)]:hidden relative w-7 h-10 bg-transparent border-0 p-0 cursor-pointer shrink-0"
         >
           <span
-            className={`absolute left-0 top-1/2 block w-full h-[2px] bg-black transition-transform duration-300 ${
-              mobileMenuOpen ? "translate-y-0 rotate-45" : "-translate-y-[4px]"
-            }`}
+            className={`absolute left-0 top-1/2 block w-full h-[2px] bg-black transition-transform duration-300 ${mobileMenuOpen ? "translate-y-0 rotate-45" : "-translate-y-[7px]"
+              }`}
           />
           <span
-            className={`absolute left-0 top-1/2 block w-full h-[2px] bg-black transition-transform duration-300 ${
-              mobileMenuOpen ? "translate-y-0 -rotate-45" : "translate-y-[4px]"
-            }`}
+            className={`absolute left-0 top-1/2 block w-full h-[2px] -mt-px bg-black transition-opacity duration-200 ${mobileMenuOpen ? "opacity-0" : "opacity-100"
+              }`}
+          />
+          <span
+            className={`absolute left-0 top-1/2 block w-full h-[2px] bg-black transition-transform duration-300 ${mobileMenuOpen ? "translate-y-0 -rotate-45" : "translate-y-[5px]"
+              }`}
           />
         </button>
 

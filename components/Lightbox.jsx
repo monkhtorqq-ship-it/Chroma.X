@@ -1,82 +1,82 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export default function Lightbox({ image, onClose, onNext, onPrev }) {
+  const touchX = useRef(null);
+
   useEffect(() => {
     if (!image) return;
-
-    function onKey(e) {
+    const onKey = (e) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight" && onNext) onNext();
-      if (e.key === "ArrowLeft" && onPrev) onPrev();
-    }
-
-    window.addEventListener("keydown", onKey);
+      if (e.key === "ArrowRight") onNext();
+      if (e.key === "ArrowLeft") onPrev();
+    };
+    document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-
     return () => {
-      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
   }, [image, onClose, onNext, onPrev]);
 
   if (!image) return null;
 
+  const stop = (fn) => (e) => {
+    e.stopPropagation();
+    fn();
+  };
+
+  // Утсан дээр зүүн/баруун шудрах
+  const onTouchStart = (e) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 50) (dx < 0 ? onNext : onPrev)();
+  };
+
+  const arrow =
+    "absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-xl text-white transition-opacity hover:opacity-60 md:h-auto md:w-auto md:bg-transparent md:text-3xl";
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-between p-4 md:p-8 select-none"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black md:bg-black/90 md:backdrop-blur-md"
       onClick={onClose}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
     >
-      {/* Хаах товчлуур */}
       <button
-        className="absolute top-6 right-6 text-white text-3xl font-light hover:opacity-60 transition-opacity z-50 cursor-pointer"
-        onClick={onClose}
+        onClick={stop(onClose)}
         aria-label="Close"
+        className="absolute right-4 top-4 z-10 text-2xl text-white transition-opacity hover:opacity-60 md:right-10 md:top-8"
       >
-        &times;
+        ✕
       </button>
 
-      {/* Өмнөх зураг руу шилжих товчлуур (Зүүн) */}
       <button
-        className="text-white/70 hover:text-white text-3xl md:text-5xl p-4 transition-transform hover:-translate-x-1 cursor-pointer z-50"
-        onClick={(e) => {
-          e.stopPropagation();
-          onPrev();
-        }}
-        aria-label="Previous Image"
+        onClick={stop(onPrev)}
+        aria-label="Previous"
+        className={`${arrow} left-2 md:left-10`}
       >
-        &#8249;
+        ❮
       </button>
 
-      {/* Зураг ба Мэдээлэл */}
-      <div
-        className="max-w-4xl max-h-[85vh] flex flex-col items-center justify-center relative"
+      <img
+        src={image.src || `https://picsum.photos/seed/${image.seed || image.id || "chroma"}/1000/1300`}
+        alt={image.cat || "Gallery image"}
         onClick={(e) => e.stopPropagation()}
-      >
-        <img
-          src={image.src || `https://picsum.photos/seed/${image.seed}/1400/1800`}
-          alt={image.title}
-          className="max-h-[75vh] w-auto object-contain shadow-2xl transition-all duration-300"
-        />
-        <div className="mt-4 text-center text-white space-y-1">
-          <p className="font-serif text-lg tracking-wide">{image.title}</p>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-            {image.cat}
-          </p>
-        </div>
-      </div>
+        className="h-full w-full object-contain px-15 py-14 md:h-auto md:w-auto md:max-h-[85vh] md:max-w-[85vw] md:p-0"
+      />
 
-      {/* Дараагийн зураг руу шилжих товчлуур (Баруун) */}
       <button
-        className="text-white/70 hover:text-white text-3xl md:text-5xl p-4 transition-transform hover:translate-x-1 cursor-pointer z-50"
-        onClick={(e) => {
-          e.stopPropagation();
-          onNext();
-        }}
-        aria-label="Next Image"
+        onClick={stop(onNext)}
+        aria-label="Next"
+        className={`${arrow} right-2 md:right-10`}
       >
-        &#8250;
+        ❯
       </button>
     </div>
   );

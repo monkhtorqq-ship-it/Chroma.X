@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 export default function ContactContent() {
   const [submitted, setSubmitted] = useState(false);
@@ -17,23 +18,27 @@ export default function ContactContent() {
 
         {/* Топ гарчиг ба сошиал/холбоо барих мэдээлэл */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 md:pb-16 border-b border-neutral-200 items-start md:items-end">
-          
+
           {/* Зүүн талын гарчиг */}
           <div className="md:col-span-7 space-y-4">
             <span className="text-[10px] tracking-[0.3em] uppercase font-bold text-neutral-400 block">
               CONTACT & REPRESENTATION
             </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight leading-none text-black">
-              logo ? <br />
-              <span className="italic font-light">chroma X </span>
-            </h1>
+            <Link href="/" className="flex items-center font-copperplate font-bold text-lg md:text-xl xl:text-2xl tracking-widest text-black shrink-0">
+              <img
+                src="/images/Logo.jpg"
+                alt="Chroma.X Logo"
+                className="block h-24 md:h-36 w-auto max-w-none shrink-0 my-[15px]"
+              />
+            </Link>
+
           </div>
 
           {/* Баруун талд байрлах Instagram болон Mail линкүүд */}
           <div className="md:col-span-5 flex flex-col md:items-end space-y-4 text-xs font-mono tracking-wider">
             <div>
               <p className="text-neutral-400 text-[10px] uppercase font-sans mb-3">CONNECT</p>
-              
+
               <div className="flex flex-col md:items-end space-y-2">
                 {/* Instagram */}
                 <a

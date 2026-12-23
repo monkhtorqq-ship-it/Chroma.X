@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "CHROMA.X",
   description: "Minimalist portfolio studio",
   icons: {
-    icon: "data:,", 
+    icon: "/images/icon.webp",
   },
 };
 

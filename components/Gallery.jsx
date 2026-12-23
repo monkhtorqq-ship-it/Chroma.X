@@ -4,48 +4,45 @@ import { useEffect, useMemo, useState } from "react";
 import { SEED_IMAGES } from "@/lib/images";
 import Lightbox from "./Lightbox";
 
-const LINE_ORDER = ["Dog", "Cat", "Butterfly", "Dota2"];
+const LINES = ["Dog", "Cat", "Butterfly", "Dota2"];
+const MOBILE_GROUPS = [[0, 1], [2, 3]]; // Dog+Cat | Butterfly+Dota2
+
+const sameImage = (a, b) =>
+  (a.seed && a.seed === b.seed) || (a.id && a.id === b.id);
 
 function Frame({ img, onOpen }) {
   const [broken, setBroken] = useState(false);
-  const fallback = `https://picsum.photos/seed/${img.seed || img.id || img.title || "chroma"}/700/900`;
+  const fallback = `https://picsum.photos/seed/${img.seed || img.id || "chroma"}/700/900`;
+
   return (
     <div
-      className="group cursor-pointer relative mb-3 md:mb-4 overflow-hidden w-full"
+      className="group mb-3 md:mb-4 w-full cursor-pointer overflow-hidden bg-neutral-100"
       onClick={() => onOpen(img)}
     >
-      <div className="relative w-full overflow-hidden bg-neutral-100">
-        <img
-          src={broken ? fallback : img.src || fallback}
-          alt={img.title || "Gallery image"}
-          loading="lazy"
-          onError={() => setBroken(true)}
-          className="w-full min-h-[160px] h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
-          <span className="bg-white/90 backdrop-blur-sm text-black font-semibold text-[10px] md:text-xs tracking-[0.2em] uppercase px-3 py-1.5 md:px-4 md:py-2 shadow-sm transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-            {img.title}
-          </span>
-        </div>
-      </div>
+      <img
+        src={broken ? fallback : img.src || fallback}
+        alt={img.cat || "Gallery image"}
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="h-auto min-h-[160px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
     </div>
   );
 }
 
-function Column({ images, direction, speed, onOpen }) {
-  const repeatCount = Math.max(6, Math.ceil(16 / (images.length || 1)));
-  const multipliedImages = Array(repeatCount).fill(images).flat();
-
-  const animationClass = direction === "up" ? "animate-scroll-up" : "animate-scroll-down";
+function Column({ images, direction, speed = 85, onOpen }) {
+  const repeat = Math.max(6, Math.ceil(16 / (images.length || 1)));
+  const items = Array(repeat).fill(images).flat();
+  const animation = direction === "up" ? "animate-scroll-up" : "animate-scroll-down";
 
   return (
-    <div className="flex-1 overflow-hidden h-[78vh] md:h-[80vh] xl:h-[90vh] relative">
+    <div className="relative h-[78vh] min-w-0 flex-1 overflow-hidden md:h-[80vh] xl:h-[90vh]">
       <div
-        className={`gallery-track flex flex-col will-change-transform ${animationClass}`}
+        className={`gallery-track flex flex-col will-change-transform ${animation}`}
         style={{ animationDuration: `${speed}s` }}
       >
-        {multipliedImages.map((img, i) => (
-          <Frame img={img} onOpen={onOpen} key={`${img.seed || i}-${i}`} />
+        {items.map((img, i) => (
+          <Frame key={`${img.seed || i}-${i}`} img={img} onOpen={onOpen} />
         ))}
       </div>
     </div>
@@ -62,70 +59,61 @@ export default function Gallery() {
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) setImages(data);
       })
-      .catch(() => {
-        /* database not set up yet — keep showing seed images */
-      });
+      .catch(() => {}); // database байхгүй бол seed зургууд үлдэнэ
   }, []);
 
-  // Each line/column is dedicated to exactly one category, in this fixed order.
-  const lines = useMemo(() => {
-    return LINE_ORDER.map((cat) => {
-      const matches = images.filter(
-        (img) => (img.cat || "").toLowerCase() === cat.toLowerCase()
-      );
-      // Never mix categories: an empty line stays empty (placeholders only)
-      const placeholders = Array.from({ length: 4 }, (_, n) => ({
-        seed: `${cat.toLowerCase()}-ph-${n}`,
-        title: cat,
-        cat,
-      }));
-      return { cat, images: matches.length ? matches : placeholders };
-    });
-  }, [images]);
+  // Компьютер: 4 багана, багана бүр нэг category
+  const lines = useMemo(
+    () =>
+      LINES.map((cat) => {
+        const matches = images.filter(
+          (img) => (img.cat || "").toLowerCase() === cat.toLowerCase()
+        );
+        const placeholders = Array.from({ length: 4 }, (_, n) => ({
+          seed: `${cat.toLowerCase()}-ph-${n}`,
+          cat,
+        }));
+        return matches.length ? matches : placeholders;
+      }),
+    [images]
+  );
 
-  const flatOrdered = useMemo(() => lines.flatMap((l) => l.images), [lines]);
+  // Утас: 2 багана
+  const mobileLines = useMemo(
+    () => MOBILE_GROUPS.map((group) => group.flatMap((i) => lines[i])),
+    [lines]
+  );
 
-  const handleNextImage = () => {
+  const flat = useMemo(() => lines.flat(), [lines]);
+
+  const step = (dir) => {
     if (!lightboxImg) return;
-    const currentIndex = flatOrdered.findIndex(
-      (img) => (img.seed && img.seed === lightboxImg.seed) || (img.id && img.id === lightboxImg.id)
-    );
-    const nextIndex = (currentIndex + 1) % flatOrdered.length;
-    setLightboxImg(flatOrdered[nextIndex]);
-  };
-
-  const handlePrevImage = () => {
-    if (!lightboxImg) return;
-    const currentIndex = flatOrdered.findIndex(
-      (img) => (img.seed && img.seed === lightboxImg.seed) || (img.id && img.id === lightboxImg.id)
-    );
-    const prevIndex = (currentIndex - 1 + flatOrdered.length) % flatOrdered.length;
-    setLightboxImg(flatOrdered[prevIndex]);
+    const i = flat.findIndex((img) => sameImage(img, lightboxImg));
+    setLightboxImg(flat[(i + dir + flat.length) % flat.length]);
   };
 
   return (
-    <div className="w-full bg-white text-black px-3 md:px-8 pt-2 pb-4 overflow-hidden">
-      {/* Mobile: same 4 lines, narrower columns, horizontally scrollable if needed */}
-      <div className="flex md:hidden gap-2.5 w-full overflow-x-auto">
-        {lines.map((line, i) => (
+    <div className="w-full overflow-hidden bg-white px-3 pb-4 pt-2 text-black md:px-8">
+      {/* Утас: 2 багана */}
+      <div className="flex w-full gap-2.5 md:hidden">
+        {mobileLines.map((imgs, i) => (
           <Column
-            key={`mobile-${line.cat}`}
-            images={line.images}
+            key={`m-${i}`}
+            images={imgs}
             direction={i % 2 === 0 ? "up" : "down"}
-            speed={85}
+            speed={160}
             onOpen={setLightboxImg}
           />
         ))}
       </div>
 
-      {/* Desktop: 4 lines, one category each */}
-      <div className="hidden md:flex gap-4 w-full">
-        {lines.map((line, i) => (
+      {/* Компьютер: 4 багана */}
+      <div className="hidden w-full gap-4 md:flex">
+        {lines.map((imgs, i) => (
           <Column
-            key={`desktop-${line.cat}`}
-            images={line.images}
+            key={`d-${LINES[i]}`}
+            images={imgs}
             direction={i % 2 === 0 ? "up" : "down"}
-            speed={85}
             onOpen={setLightboxImg}
           />
         ))}
@@ -134,8 +122,8 @@ export default function Gallery() {
       <Lightbox
         image={lightboxImg}
         onClose={() => setLightboxImg(null)}
-        onNext={handleNextImage}
-        onPrev={handlePrevImage}
+        onNext={() => step(1)}
+        onPrev={() => step(-1)}
       />
     </div>
   );
