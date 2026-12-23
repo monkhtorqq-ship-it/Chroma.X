@@ -12,10 +12,9 @@ export default function ContactContent() {
   };
 
   return (
-    <section className="w-full bg-white text-black py-16 md:py-8 px-6 font-sans">
-      {/* max-w-[800px] болон mx-auto ашиглан бусад хуудас шиг дэлгэцийн яг голоор байрлуулна */}
-      <div className="max-w-[800px] mx-auto space-y-16">
-
+    <section className="w-full bg-white text-black py-16 md:py-12 px-6 md:px-12 font-sans">
+      {/* max-w-[800px]-ийн оронд max-w-5xl эсвэл max-w-6xl болгов */}
+      <div className="max-w-5xl mx-auto space-y-16">
         {/* Топ гарчиг ба сошиал/холбоо барих мэдээлэл */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 md:pb-16 border-b border-neutral-200 items-start md:items-end">
 
@@ -26,7 +25,7 @@ export default function ContactContent() {
             </span>
             <Link href="/" className="flex items-center font-copperplate font-bold text-lg md:text-xl xl:text-2xl tracking-widest text-black shrink-0">
               <img
-                src="/images/Logo.jpg"
+                src="/images/icon.webp"
                 alt="Chroma.X Logo"
                 className="block h-24 md:h-36 w-auto max-w-none shrink-0 my-[15px]"
               />

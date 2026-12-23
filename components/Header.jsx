@@ -79,10 +79,13 @@ export default function Header() {
 
       {/* Утас, tablet: sticky | Desktop: fixed */}
       <header className="sticky [@media(pointer:fine)]:fixed top-0 left-0 z-50 w-full bg-white pl-5 pr-10 md:pr-9 xl:pr-16  max-md:pl-2 max-md:pr-4 py-0 flex justify-between items-center font-druktext-xs xl:text-sm tracking-[0.15em] xl:tracking-[0.2em] uppercase border-b border-neutral-100">
-        <Link href="/" className="flex items-center font-copperplate font-bold text-lg md:text-xl xl:text-2xl tracking-widest text-black shrink-0">
-          <img src="/images/Logo.jpg" alt="Chroma.X Logo" className="block h-16 md:h-20 w-auto my-[15px]" />
-          Chroma.X
-        </Link>
+      <Link href="/" className="flex items-center font-copperplate font-bold text-lg md:text-xl xl:text-2xl tracking-widest text-black shrink-0">
+              <img
+                src="/images/icon.webp"
+                alt="icon2.webp"
+                className="block h-24 md:h-20 w-auto max-w-none shrink-0 ml-1 mt-6 my-[10px]"
+              />
+            </Link>
 
         {/* ДЭЛГЭЦЭНД ЗОРИУЛСАН ЦЭС: зөвхөн хулгана/trackpad-тай, өргөн 1100px ба түүнээс дээш */}
         <nav className="hidden pr-1 [@media(min-width:1100px)_and_(pointer:fine)]:flex items-center gap-10 relative">
