@@ -6,6 +6,7 @@ import Lightbox from "./Lightbox";
 
 const LINES = ["Dog", "Cat", "Butterfly", "Dota2"];
 const MOBILE_GROUPS = [[0, 1], [2, 3]]; // Dog+Cat | Butterfly+Dota2
+const TABLET_GROUPS = [[0], [1], [2, 3]]; // Dog | Cat | Butterfly+Dota2
 
 const sameImage = (a, b) =>
   (a.seed && a.seed === b.seed) || (a.id && a.id === b.id);
@@ -62,7 +63,7 @@ export default function Gallery() {
       .catch(() => {}); // database байхгүй бол seed зургууд үлдэнэ
   }, []);
 
-  // Компьютер: 4 багана, багана бүр нэг category
+  // Компьютер (xl+): 4 багана, багана бүр нэг category
   const lines = useMemo(
     () =>
       LINES.map((cat) => {
@@ -78,9 +79,15 @@ export default function Gallery() {
     [images]
   );
 
-  // Утас: 2 багана
+  // Утас (< md): 2 багана
   const mobileLines = useMemo(
     () => MOBILE_GROUPS.map((group) => group.flatMap((i) => lines[i])),
+    [lines]
+  );
+
+  // Tablet (md - xl): 3 багана
+  const tabletLines = useMemo(
+    () => TABLET_GROUPS.map((group) => group.flatMap((i) => lines[i])),
     [lines]
   );
 
@@ -107,8 +114,21 @@ export default function Gallery() {
         ))}
       </div>
 
+      {/* Tablet: 3 багана */}
+      <div className="hidden w-full gap-3.5 md:flex xl:hidden">
+        {tabletLines.map((imgs, i) => (
+          <Column
+            key={`t-${i}`}
+            images={imgs}
+            direction={i % 2 === 0 ? "up" : "down"}
+            speed={120}
+            onOpen={setLightboxImg}
+          />
+        ))}
+      </div>
+
       {/* Компьютер: 4 багана */}
-      <div className="hidden w-full gap-4 md:flex">
+      <div className="hidden w-full gap-4 xl:flex">
         {lines.map((imgs, i) => (
           <Column
             key={`d-${LINES[i]}`}

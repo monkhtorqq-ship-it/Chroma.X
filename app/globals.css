@@ -7,54 +7,18 @@
 
 /* Local Font Definitions */
 @font-face {
-  font-family: 'Druk Wide Bold';
-  src: url('/fonts/DrukWideBold.ttf') format('truetype');
+  font-family: 'Copperplate Custom';
+  src: url('/fonts/ttf/CopperplateCC-Bold.ttf') format('truetype');
   font-weight: bold;
   font-style: normal;
+  font-display: swap;
 }
 
-@font-face {
-  font-family: 'Alte Haas Grotesk';
-  src: url('/fonts/AlteHaasGroteskRegular.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
+.chroma-brand-font {
+  font-family: 'Copperplate Custom', 'Copperplate', 'Copperplate Gothic Bold', 'Cinzel', serif;
 }
 
-@font-face {
-  font-family: 'Alte Haas Grotesk';
-  src: url('/fonts/AlteHaasGroteskBold.ttf') format('truetype');
-  font-weight: bold;
-  font-style: normal;
-}
 
-/* Tailwind v4 Theme Configuration */
-@theme {
-  --font-druk: 'Druk Wide Bold', sans-serif;
-  --font-alte: 'Alte Haas Grotesk', sans-serif;
-  --font-din: 'DIN Alternate', 'DIN Condensed', sans-serif;
-  --font-copperplate: 'Copperplate', 'Copperplate Gothic Bold', 'Cinzel', serif;
-}
-
-/* Custom Utilities */
-.font-druk {
-  font-family: 'Druk Wide Bold', sans-serif;
-}
-
-.font-alte {
-  font-family: 'Alte Haas Grotesk', sans-serif;
-}
-
-.font-din {
-  font-family: 'DIN Alternate', 'DIN Condensed', sans-serif;
-}
-
-.font-copperplate {
-  font-family: 'Copperplate', 'Copperplate Gothic Bold', 'Cinzel', serif;
-}
-
-.font-serif, .serif {
-  font-family: var(--font-serif);
-}
 
 /* Keyframes & Animations */
 @keyframes scroll-up {
@@ -86,18 +50,4 @@ body {
   color: #000000;
   margin: 0;
   padding: 0;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-}
-::-webkit-scrollbar-track {
-  background: #ffffff;
-}
-::-webkit-scrollbar-thumb {
-  background: #e5e5e5;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #000000;
 }
